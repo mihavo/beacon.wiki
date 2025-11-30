@@ -1,5 +1,3 @@
-# Beacon Backend Architecture
-
 <div align="center">
 <img src="https://github.com/mihavo/beacon/blob/f620dfb40b6dccabd3e03d01e413c24a7e3ef9ab/docs/assets/beacon_arch.png" alt="Architecture Diagram" width="1200px">
 </div>
