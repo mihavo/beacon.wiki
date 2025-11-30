@@ -33,3 +33,25 @@ It consists of the following services:
 - **gRPC** : Used for communication between microservices to ensure low latency and high performance.
 - **Firebase Cloud Messaging** : Used by the Notification service to subscribe mobile clients & send geofence push notifications.
 - **Prometheus & Grafana** : Used for metrics collection and visualization.
+
+## Common Modules
+
+To avoid code duplication across services, there are 2 common modules that are not standalone services, but dependencies used by the beacon modules:
+
+### Core
+
+Core contains all the shared data models & service definitions used across services:
+
+- Protobuf definitions for gRPC services.
+- Common Kafka event DTOs.
+
+### Security Core
+
+Security Core defines all security-related functionality used across services. This includes:
+
+- JWT token generation & validation logic. This is implemented via a `SecurityAutoConfiguration` class that each service
+ imports to its own security configuration to setup JWT filtering.
+  > [!NOTE]
+  > The auto configuration depends on the PublicKeyProvider interface being implemented in order to setup JWT authentication.
+- JWT failure handling.
+- `PublicKeyProvider` interface that each service implements to provide the public key used to verify JWT tokens.
