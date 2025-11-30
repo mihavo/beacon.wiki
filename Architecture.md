@@ -49,9 +49,16 @@ Core contains all the shared data models & service definitions used across servi
 
 Security Core defines all security-related functionality used across services. This includes:
 
-- JWT token generation & validation logic. This is implemented via a `SecurityAutoConfiguration` class that each service
- imports to its own security configuration to setup JWT filtering.
- > [!NOTE]
- > The auto configuration depends on the PublicKeyProvider interface being implemented in order to setup JWT authentication.
-- JWT failure handling.
-- `PublicKeyProvider` interface that each service implements to provide the public key used to verify JWT tokens.
+#### JWT Management
+
+This is implemented via a `SecurityAutoConfiguration` class that each service imports to its own security configuration to setup JWT filtering.
+> [!NOTE]
+> The auto configuration depends on the PublicKeyProvider interface being implemented in order to setup JWT authentication.
+
+#### JWT Failure Handling
+
+This is implemented via a `JwtAuthenticationEntryPoint` class that handles authentication failures globally across services.
+
+#### Public Key Provider
+
+The `PublicKeyProvider` interface that each service implements, allows the service to fetch the public key that is used to validate incoming JWT tokens via the auth service.
