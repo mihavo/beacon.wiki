@@ -1,5 +1,5 @@
 <div align="center">
-<img src="https://github.com/mihavo/beacon/blob/6ece28decc6d144f2473dee1079a0d1ddc4b71d2/docs/assets/mobile_client.png" alt="Screenshot 1" width="900px"/>
+<img src="https://raw.githubusercontent.com/mihavo/beacon/refs/heads/main/assets/mobile_client.png" alt="Screenshot 1" width="900px"/>
 </div>
 
 ### Installation & Setup

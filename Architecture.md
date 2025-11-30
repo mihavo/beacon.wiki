@@ -1,5 +1,5 @@
 <div align="center">
-<img src="https://github.com/mihavo/beacon/blob/f620dfb40b6dccabd3e03d01e413c24a7e3ef9ab/docs/assets/beacon_arch.png" alt="Architecture Diagram" width="1200px">
+<img src="https://raw.githubusercontent.com/mihavo/beacon/refs/heads/main/assets/beacon_arch.png" alt="Architecture Diagram" width="1200px">
 </div>
 
 <br/>
@@ -47,18 +47,18 @@ Core contains all the shared data models & service definitions used across servi
 
 ### Security Core
 
-Security Core defines all security-related functionality used across services. This includes:
+  Security Core defines all security-related functionality used across services. This includes:
 
 #### JWT Management
 
-This is implemented via a `SecurityAutoConfiguration` class that each service imports to its own security configuration to setup JWT filtering.
-> [!NOTE]
-> The auto configuration depends on the PublicKeyProvider interface being implemented in order to setup JWT authentication.
+  This is implemented via a `SecurityAutoConfiguration` class that each service imports to its own security configuration to setup JWT filtering.
+  > [!NOTE]
+  > The auto configuration depends on the PublicKeyProvider interface being implemented in order to setup JWT authentication.
 
 #### JWT Failure Handling
 
-This is implemented via a `JwtAuthenticationEntryPoint` class that handles authentication failures globally across services.
+  This is implemented via a `JwtAuthenticationEntryPoint` class that handles authentication failures globally across services.
 
 #### Public Key Provider
 
-The `PublicKeyProvider` interface that each service implements, allows the service to fetch the public key that is used to validate incoming JWT tokens via the auth service.
+  The `PublicKeyProvider` interface that each service implements, allows the service to fetch the public key that is used to validate incoming JWT tokens via the auth service.
