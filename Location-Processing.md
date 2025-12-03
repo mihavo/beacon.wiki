@@ -1,5 +1,5 @@
 <p>
-Location processing consists of 3 independent flows:
+Location processing consists of 4 independent flows:
 
 1. Real-time location publishing by users to the location service.
 2. Location streaming from the location service to connected clients.
@@ -39,3 +39,13 @@ to 100 records).
 > To avoid race conditions, in case multiple location publish requests run eviction simultaneously we use a concurrent hash map of userIds & Webflux Mono reactive publisher to assign a single eviction process per userId.
 
 Each eviction process reads the size of the location records stream for the userId and if it exceeds the threshold, it performs a trim operation. The trim operation works as follows:
+
+- We select a chunk of the oldest records to trim (i.e. send over to the history service for persistence and delete afterwards). The chunk size is calculated from a predefined, configurable ratio (percentage) of the stream size. The default size is set to 0.4 (40% of the stream).
+- For the selected chunk of records, we find the location records that are closest to each other in distance and we keep
+  the average of their coordinates while keeping the most recent timestamp.
+
+   > The merge operation happens with sets of pairs of location records. Merging is primarily done to reduce duplication of locations that are very close to each other.
+
+- The processed records are sent via a Kafka topic to the history service for long-term storage. A timeout is set on the
+   send operation to avoid blocking the eviction process indefinitely in case of issues with Kafka. In case of timeout or failure, the eviction process logs the error and aborts without deleting any records. This ensures that no data is lost, while the eviction can be retried with the next batch.
+- Finally, the processed records are deleted from the location records stream.
