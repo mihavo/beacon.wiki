@@ -52,3 +52,24 @@ Each eviction process reads the size of the location records stream for the user
 
 > [!NOTE]
 > The eviction process is the only way via which location records are persisted to the history service. This means that if a user stops publishing locations before reaching the eviction threshold, their location records are only store in cache and not persisted long-term.
+
+## Location Streaming
+
+<div align="center">
+<img src="https://raw.githubusercontent.com/mihavo/beacon/refs/heads/main/assets/location_streaming_flow.png" width="900px">
+</div>
+
+<br/>
+
+The location streaming flow is responsible for delivering real-time location updates to connected clients. As shown in the diagram above:
+
+- Mobile clients establish SSE connections to the location service to receive real-time location updates **for a specified user that is connected with**
+- After authentication, the service evaluates if the requested user is in the authenticated user's connections list.
+ To achieve this, the location service has a cached copy of each user's connections list, which is updated via Kafka events published by the user service whenever a connection is added or removed.
+- If the requested user is in the connections list, the service uses a Spring Data `StreamReceiver`  to retrieve a continueous stream of location events from the Kafka topic where the location publishing flow publishes the last known location events for the specified user.
+- The location records are then sent to the connected client via the SSE connection.
+
+A client's requests for location streaming of a new connection might fail until the location service receives the added connection event from the user service.
+
+> [!TIP]
+For multiple connection location retrievals, the bounding box queries via the map service are more efficient. See [Bounding Box Queries](Location-Processing.md#bounding-box-queries).
