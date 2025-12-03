@@ -23,7 +23,7 @@ Authenticated users call the  REST endpoint exposed by the Location Service to p
 Each pair (location record) follows a cache-then-persist pattern. This is done deliberately to ensure low latency (since a database write every few seconds cannot scale) ) by prioritizing streaming over durability of the records. As the above
 diagram shows:
 
-1. Each records is sent to a Redis stream data structure (similar to a log).
+1. Each record is sent to a Redis stream data structure (similar to a log, allowing however for deletions).
 2. The last known location (based on timestamp) is extracted from the batch.
 3. The coordinates from the last known location are stored in a redis geospatial index for fast retrieval.
 4. Since the geospatial index cannot store a pair of coordinates with timestamps, the last known location's
@@ -36,7 +36,7 @@ diagram shows:
 To ensure that the cache does not grow indefinitely, the location service evaluates after each location publish the stream of the location records and checks if the number of records has exceeded a predefined threshold (currently set
 to 100 records).
 > [!NOTE]
-> To avoid race conditions, in case multiple location publish requests run eviction simultaneously we use a concurrent hash map of userIds & Webflux Mono reactive publisher to assign a single eviction process per userId.
+> To avoid race conditions, in case multiple location publish requests run eviction simultaneously we use a concurrent hash map of userIds & Webflux Mono reactive publishers to assign a single eviction process per userId.
 
 Each eviction process reads the size of the location records stream for the userId and if it exceeds the threshold, it performs a trim operation. The trim operation works as follows:
 
@@ -49,3 +49,6 @@ Each eviction process reads the size of the location records stream for the user
 - The processed records are sent via a Kafka topic to the history service for long-term storage. A timeout is set on the
    send operation to avoid blocking the eviction process indefinitely in case of issues with Kafka. In case of timeout or failure, the eviction process logs the error and aborts without deleting any records. This ensures that no data is lost, while the eviction can be retried with the next batch.
 - Finally, the processed records are deleted from the location records stream.
+
+> [!NOTE]
+> The eviction process is the only way via which location records are persisted to the history service. This means that if a user stops publishing locations before reaching the eviction threshold, their location records are only store in cache and not persisted long-term.
