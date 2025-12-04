@@ -29,4 +29,18 @@ The map streaming workflow consists of 2 separate continuous flows:
 
 ## Event Router
 
-The Event Router is the core component of the map streaming service. It is responsible for managing subscriptions and routing location events to the appropriate subscribers based on their areas of interest.
+The Event Router is the core component of the map streaming service. It is responsible for managing subscriptions and routing location events to the appropriate subscribers based on their areas of interest. There are two main flows
+within the Event Router: handling incoming location events and managing subscriptions for outbound map tiles.
+
+### Handling Subscriptions
+
+1. The map service requests the Event Router to create a new subscription when a client sends a bounding box query.
+2. The Event Router creates a `Subscription` object that includes the user ID, the bounding box and a [Sink](https://projectreactor.io/docs/core/release/reference/coreFeatures/sinks.html) that acts as a publisher of location events.
+3. The new subscription object is added to a thread-safe map of user IDs and active subscriptions.
+4. The subscription together with an [Envelope](https://locationtech.github.io/jts/javadoc/org/locationtech/jts/geom/Envelope.html) containing the bounding box coordinates is added to a Quad Tree for efficient spatial querying later.
+5. The Event Router returns the Sink to the map service, which uses it to stream location events back to the client.
+
+### Handling Incoming Location Events
+
+1. The map service notfies the Event Router of new location events received from the location service.
+2.
