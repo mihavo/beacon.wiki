@@ -18,9 +18,15 @@ The map streaming workflow consists of 2 separate continuous flows:
 
 1. The location service [consumes batched location events](https://github.com/mihavo/beacon/wiki/Location-Processing) from mobile clients and pushes them to a Kafka topic.
 2. The map streaming service declares a consumer group that listens to the location events topic and routes them to the
-Event Router.
+`Event Router`.
 
 ### Outbound Map Tiles Flow (Bounding Box Queries)
 
 1. A mobile client sends a bounding box query to the map service, requesting locations of all connected users for a specific area (defined by the bounding box coordinates min/max longitude/latitude).
-2. The map constructs a bounding box object from the query parameters and creates a `Subscription` object that assigns the currently authenticated user's ID as the client ID and the bounding box as the area of interest. As part of the `Subscription` we also create a `Reactor Sink` that will be used to push location updates to the client in real-time.
+2. The map constructs a bounding box object from the query parameters and uses the `Event Router` to create a `Subscription` object that assigns the currently authenticated user's ID as the client ID and the bounding box as the area of interest.
+3. Any new location events will be streamed to the client via the subscription and streamed back to the client as
+   Server-Sent Events (SSE).
+
+## Event Router
+
+The Event Router is the core component of the map streaming service. It is responsible for managing subscriptions and routing location events to the appropriate subscribers based on their areas of interest.
