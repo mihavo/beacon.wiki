@@ -43,4 +43,9 @@ within the Event Router: handling incoming location events and managing subscrip
 ### Handling Incoming Location Events
 
 1. The map service notfies the Event Router of new location events received from the location service.
-2.
+2. The Event Router uses its Quad Tree to query all subscriptions' envelopes (i.e. bounding box coordinates) that
+contain the event's coordinates
+3. For each matching subscription, the event's coordinates are validated against the subscription's bounding box to ensure it falls within the area of interest.
+4. If the event is within the bounding box, we check with the friends service (a spring service that maintains a list of friends for each user in cache similarly to the location service) whether the subscription's user ID is connected to the event's user ID.
+  Essentially, since the events are received for all users, we need to validate that the subscriber is allowed to see the event.
+5. If the check passes, the event is pushed to the subscription's Sink, which pushes it back to the client.
