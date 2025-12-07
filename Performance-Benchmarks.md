@@ -10,6 +10,11 @@ To run the performance benchmarks, ensure you have the following installed:
 - k6: Check the [installation docs](https://grafana.com/docs/k6/latest/set-up/install-k6/) for instructions.
 - Access to a running instance of the Beacon backend services.
 
+### Benchmark Results
+
+- [100 Existing Users Publishing Locations](https://michaelvol.grafana.net/public-dashboards/91121faf7e4e4657a8828a07f6048ad6)
+- [500 New Users Registering & Publishing Locations](https://michaelvol.grafana.net/dashboard/snapshot/UzSe6FwMMT301nOu0CNdvSJl3BGTHAPH)
+
 ### Location Publishing
 
 There are 2 main scenarios & k6 tests for testing the performance of location publishing:
@@ -33,7 +38,7 @@ There are 2 main scenarios & k6 tests for testing the performance of location pu
   > k6 run location-service/src/test/load/locations_publish.js
   > ```
 
-- **Generated Users**: [The test](https://github.com/mihavo/beacon/blob/main/location-service/src/test/load/publish_stress_workflow.js) generates users on the fly during the setup phase of the test. Each virtual user (VU) creates a new user account via the `/auth/register` endpoint and then simulates location publishing. The number of users can be controlled via the `vus` parameter in the k6 options. The test considers a high-load scenario where each user publishes location updates every .1 seconds.
+- **Generated Users**: [The test](https://github.com/mihavo/beacon/blob/main/location-service/src/test/load/publish_stress_workflow.js) generates users on the fly during the setup phase of the test. Each virtual user (VU) creates a new user account via the `/auth/register` endpoint and then simulates location publishing. The number of users can be controlled via the `vus` parameter in the k6 options.
 
 ---
 
